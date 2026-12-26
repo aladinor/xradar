@@ -102,16 +102,17 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
 
         # p. 21 ff
         h5_what = h5_data.create_group("what")
-        # get maximum value for dtype for undetect and nodata if not available
+        # get maximum value for dtype for nodata if not available
         max_value = np.ma.minimum_fill_value(dtype)
         if float(max_value) > max_value:  # int64 maxima round up as doubles
             max_value = np.nextafter(float(max_value), 0)
-        undetect = float(enc.get("_Undetect", max_value))
 
         # set some defaults, if not available
         scale_factor = float(enc.get("scale_factor", 1.0))
         add_offset = float(enc.get("add_offset", 0.0))
         _fillvalue = float(enc.get("_FillValue", max_value))
+        # without an undetect code use nodata, any other code can be a measured value
+        undetect = float(enc.get("_Undetect", _fillvalue))
         what = {
             "quantity": FM301_TO_ODIM_NAMES.get(value.name, value.name),
             "gain": scale_factor,
